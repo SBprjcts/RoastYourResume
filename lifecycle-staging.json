@@ -1,0 +1,1 @@
+{"Rules":[{"ID":"DeleteOldStagingUploads","Status":"Enabled","Prefix":"uploads/","Expiration":{"Days":7}}]}

@@ -2,6 +2,8 @@
 .env.template
 .env
 .env.local
+.env.staging
+.env.production
 
 # Node.js
 node_modules/

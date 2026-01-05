@@ -2,6 +2,15 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: Resume Roaster - Serverless RAG Backend with AWS Bedrock
 
+Parameters:
+  Environment:
+    Type: String
+    Description: Environment name (staging or prod)
+    Default: prod
+    AllowedValues:
+      - staging
+      - prod
+
 Globals:
   Function:
     Timeout: 90
@@ -9,14 +18,17 @@ Globals:
     Runtime: python3.11
     Environment:
       Variables:
-        POWERTOOLS_SERVICE_NAME: resume-roaster
+        POWERTOOLS_SERVICE_NAME: !Sub 'resume-roaster-${Environment}'
         LOG_LEVEL: INFO
+        ENVIRONMENT: !Ref Environment
+        ASYNC_MODE_ENABLED: "false"
 
 Resources:
   # Lambda Function
   ResumeRoasterFunction:
     Type: AWS::Serverless::Function
     Properties:
+      FunctionName: !Sub 'resume-roaster-${Environment}'
       CodeUri: .
       Handler: handler.lambda_handler
       Description: Processes resume PDFs using RAG with AWS Bedrock
@@ -65,8 +77,8 @@ Resources:
   RoasterApi:
     Type: AWS::Serverless::Api
     Properties:
-      Name: ResumeRoasterApi
-      StageName: prod
+      Name: !Sub 'ResumeRoasterApi-${Environment}'
+      StageName: !Ref Environment
       Cors:
         AllowMethods: "'POST,OPTIONS'"
         AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
@@ -86,13 +98,13 @@ Resources:
 Outputs:
   ApiGatewayUrl:
     Description: API Gateway endpoint URL for Resume Roaster
-    Value: !Sub 'https://${RoasterApi}.execute-api.${AWS::Region}.amazonaws.com/prod'
+    Value: !Sub 'https://${RoasterApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}'
     Export:
-      Name: ResumeRoasterApiUrl
+      Name: !Sub 'ResumeRoasterApiUrl-${Environment}'
 
   ApiGatewayInvokeUrl:
     Description: Full invoke URL for the /roast endpoint
-    Value: !Sub 'https://${RoasterApi}.execute-api.${AWS::Region}.amazonaws.com/prod/roast'
+    Value: !Sub 'https://${RoasterApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}/roast'
 
   ApiKeyCommand:
     Description: Run this command to get the API key value
@@ -102,10 +114,10 @@ Outputs:
     Description: Resume Roaster Lambda Function ARN
     Value: !GetAtt ResumeRoasterFunction.Arn
     Export:
-      Name: ResumeRoasterFunctionArn
+      Name: !Sub 'ResumeRoasterFunctionArn-${Environment}'
 
   LambdaFunctionName:
     Description: Resume Roaster Lambda Function Name
     Value: !Ref ResumeRoasterFunction
     Export:
-      Name: ResumeRoasterFunctionName
+      Name: !Sub 'ResumeRoasterFunctionName-${Environment}'

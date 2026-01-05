@@ -1,5 +1,6 @@
 version = 0.1
 
+# Production Configuration (default)
 [default]
 [default.deploy]
 [default.deploy.parameters]
@@ -9,8 +10,24 @@ s3_prefix = "resume-roaster-backend"
 confirm_changeset = true
 capabilities = "CAPABILITY_IAM"
 image_repositories = []
-parameter_overrides = []
+parameter_overrides = "Environment=prod"
 resolve_s3 = true
 
 [default.global.parameters]
+region = "us-east-1"
+
+# Staging Configuration
+[staging]
+[staging.deploy]
+[staging.deploy.parameters]
+stack_name = "resume-roaster-backend-staging"
+s3_bucket = ""
+s3_prefix = "resume-roaster-backend-staging"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+image_repositories = []
+parameter_overrides = "Environment=\"staging\""
+resolve_s3 = true
+
+[staging.global.parameters]
 region = "us-east-1"
